@@ -1,0 +1,5 @@
+build*/
+release/
+.DS_Store
+__pycache__/
+sdcard/nes/metadata.bin
