@@ -1,0 +1,98 @@
+{
+  "$schema": "https://raw.githubusercontent.com/rh1tech/frank-firmware/main/schema/firmware.schema.json",
+  "schema": 1,
+  "slug": "frank-nes",
+  "name": "frank-nes",
+  "category": "console",
+  "authors": [
+    "Mikhail Matveev",
+    "QuickNES"
+  ],
+  "psram": "required",
+  "audio": [
+    "PWM",
+    "I2S"
+  ],
+  "text": {
+    "en": {
+      "excerpt": "Plays NES, Famicom and Dendy games from the SD card.",
+      "summary": "Plays NES, Famicom and Dendy games from the SD card, with save states and a file browser. The picture goes to HDMI, VGA or a TV, the sound to HDMI or the board’s audio output. Based on QuickNES.",
+      "history": "Nintendo released the console in Japan in 1983 as the Famicom and brought it to the West two years later as the NES. It sold about 62 million units, and Super Mario Bros., The Legend of Zelda and Metroid all started on it. In the former Soviet Union people knew it as the Dendy, a clone made in Taiwan, and for many families it was the first console at home.",
+      "highlights": [
+        "Runs most cartridge types, including those with extra sound chips (VRC6, VRC7, FME-7, Namco 163).",
+        "HDMI, VGA or composite TV.",
+        "NES, SNES and USB gamepads, PS/2 keyboard.",
+        "Six save slots with a picture of each game.",
+        "Palette settings and CRT scanlines."
+      ]
+    },
+    "ru": {
+      "excerpt": "Запускает игры NES, Famicom и Dendy с SD-карты.",
+      "summary": "Запускает игры NES, Famicom и Dendy с SD-карты; есть сохранения и файловый браузер. Картинка идёт на HDMI, VGA или телевизор, звук — на HDMI или аудиовыход платы. В основе QuickNES.",
+      "history": "В Японии приставка вышла в 1983 году под именем Famicom, а через два года добралась до Запада как NES. Продали около 62 миллионов штук, и именно на ней начались Super Mario Bros., The Legend of Zelda и Metroid. У нас её знали как Dendy — клон тайваньской сборки, и для многих семей это была первая приставка в доме.",
+      "highlights": [
+        "Работает с большинством типов картриджей, в том числе с дополнительными звуковыми чипами (VRC6, VRC7, FME-7, Namco 163).",
+        "HDMI, VGA или композитный выход на телевизор.",
+        "Геймпады NES, SNES и USB, клавиатура PS/2.",
+        "Шесть слотов сохранений с картинкой.",
+        "Настройка палитры и строк ЭЛТ-экрана."
+      ]
+    },
+    "uk": {
+      "excerpt": "Запускає ігри NES, Famicom і Dendy з SD-картки.",
+      "summary": "Запускає ігри NES, Famicom і Dendy з SD-картки; є збереження та файловий браузер. Зображення йде на HDMI, VGA або телевізор, звук — на HDMI або аудіовихід плати. В основі QuickNES.",
+      "history": "У Японії приставка вийшла 1983 року під назвою Famicom, а за два роки дісталася Заходу як NES. Продали близько 62 мільйонів штук, і саме на ній почалися Super Mario Bros., The Legend of Zelda та Metroid. У нас її знали як Dendy — клон тайванського виробництва, і для багатьох родин це була перша приставка вдома.",
+      "highlights": [
+        "Працює з більшістю типів картриджів, зокрема з додатковими звуковими чипами (VRC6, VRC7, FME-7, Namco 163).",
+        "HDMI, VGA або композитний вихід на телевізор.",
+        "Геймпади NES, SNES і USB, клавіатура PS/2.",
+        "Шість слотів збережень із картинкою.",
+        "Налаштування палітри та рядків ЕПТ-екрана."
+      ]
+    },
+    "be": {
+      "excerpt": "Запускае гульні NES, Famicom і Dendy з SD-карткі.",
+      "summary": "Запускае гульні NES, Famicom і Dendy з SD-карткі; ёсць захаванні і файлавы браўзер. Выява ідзе на HDMI, VGA або тэлевізар, гук — на HDMI або аўдыявыхад платы. У аснове QuickNES.",
+      "history": "У Японіі прыстаўка выйшла ў 1983 годзе пад назвай Famicom, а праз два гады дабралася да Захаду як NES. Прадалі каля 62 мільёнаў штук, і менавіта на ёй пачаліся Super Mario Bros., The Legend of Zelda і Metroid. У нас яе ведалі як Dendy — клон тайваньскай зборкі, і для многіх сем’яў гэта была першая прыстаўка дома.",
+      "highlights": [
+        "Працуе з большасцю тыпаў картрыджаў, у тым ліку з дадатковымі гукавымі чыпамі (VRC6, VRC7, FME-7, Namco 163).",
+        "HDMI, VGA або кампазітны выхад на тэлевізар.",
+        "Геймпады NES, SNES і USB, клавіятура PS/2.",
+        "Шэсць слотаў захаванняў з выявай.",
+        "Налада палітры і радкоў ЭПТ-экрана."
+      ]
+    },
+    "de": {
+      "excerpt": "Spielt NES-, Famicom- und Dendy-Spiele von der SD-Karte.",
+      "summary": "Spielt NES-, Famicom- und Dendy-Spiele von der SD-Karte, mit Spielständen und Dateibrowser. Das Bild geht an HDMI, VGA oder den Fernseher, der Ton an HDMI oder den Audioausgang der Platine. Basiert auf QuickNES.",
+      "history": "Nintendo brachte die Konsole 1983 in Japan als Famicom heraus und zwei Jahre später als NES in den Westen. Rund 62 Millionen Stück wurden verkauft, und Super Mario Bros., The Legend of Zelda und Metroid haben hier angefangen. In der ehemaligen Sowjetunion kannte man sie als Dendy, einen Nachbau aus Taiwan, und in vielen Familien war sie die erste Konsole überhaupt.",
+      "highlights": [
+        "Läuft mit den meisten Modultypen, auch mit denen, die eigene Soundchips haben (VRC6, VRC7, FME-7, Namco 163).",
+        "HDMI, VGA oder Composite für den Fernseher.",
+        "NES-, SNES- und USB-Gamepads, PS/2-Tastatur.",
+        "Sechs Speicherplätze mit Vorschaubild.",
+        "Einstellbare Palette und Röhren-Scanlines."
+      ]
+    }
+  },
+  "screenshots": [
+    "screens/screen2.png",
+    "screens/screen1.png",
+    "screens/screen3.png"
+  ],
+  "entries": [
+    {
+      "id": "nes",
+      "title": "NES",
+      "description": "A NES / Famicom / Dendy on QuickNES, with expansion audio and save states. A ROM browser with cover art on the SD card.",
+      "controls": "NES/SNES/USB pad or keyboard (arrows, Z, X, Enter, Space). Select+Start or F12: settings.",
+      "cover": "cover.png",
+      "coverCredit": {
+        "source": "[File:NES-Console-Set.png](https://commons.wikimedia.org/wiki/File:NES-Console-Set.png)",
+        "author": "Evan-Amos",
+        "licence": "Public domain",
+        "notes": "mkcover cutout (PNG alpha); cable removed and controller moved in front/below the console (stack.py) to fit the portrait card"
+      }
+    }
+  ]
+}
