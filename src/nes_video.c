@@ -133,8 +133,35 @@ static void crt_build(crt_lut_t *L, uint8_t (*pal)[3], const uint8_t (*rgb)[3], 
     for (int i = 0; i < 256; i++) L->odd[i] = (uint16_t)((3 * CRT_SET + (i < count ? slot[i] : CRT_SET - 1)) * 0x0101u);
 }
 
+/* The one-pin composite has no 640x480: the menus are halved onto its
+ * 320x240, each pixel the brightest of its 2x2 by the menus' palette, so
+ * thin light text stays (frank-build's) */
+#if FRANK_VIDEO_OUT_CVBS
+#define UI_HALF 1
+static uint8_t ui_lum[256];
+static const uint8_t *__not_in_flash_func(half_row)(uint32_t y) {
+    if (y >= UI_H / 2) return NULL;
+    uint8_t *line = rows[y & (ROW_RING - 1)];
+    const uint8_t *a = arena + 2 * y * UI_W, *b = a + UI_W;
+    for (int x = 0; x < UI_W / 2; x++, a += 2, b += 2) {
+        uint8_t p = a[0];
+        if (ui_lum[a[1]] > ui_lum[p]) p = a[1];
+        if (ui_lum[b[0]] > ui_lum[p]) p = b[0];
+        if (ui_lum[b[1]] > ui_lum[p]) p = b[1];
+        line[x] = p;
+    }
+    return line;
+}
+#else
+#define UI_HALF 0
+#endif
+
 static const uint8_t *__not_in_flash_func(row_cb)(uint32_t y) {
+#if UI_HALF
+    if (ui_on) return half_row(y);
+#else
     if (ui_on) return y < UI_H ? arena + y * UI_W : NULL;
+#endif
     if (game_hi_on) return crt_row(y);
     const uint8_t *f = shown;
     int c = crop;
@@ -232,7 +259,8 @@ bool nes_video_set_ui(bool on) {
     game_hi = !on && hi;
     if (!frank_video_set_mode(hi ? UI_W : FRANK_VIDEO_W, hi ? UI_H : FRANK_VIDEO_H)) {
         game_hi = false;
-        if (on || !frank_video_set_mode(FRANK_VIDEO_W, FRANK_VIDEO_H)) {   /* no 640x480: no CRT look */
+        /* no 640x480: no CRT look, and the menus halved where the output has no other way (cvbs) */
+        if ((on && !UI_HALF) || !frank_video_set_mode(FRANK_VIDEO_W, FRANK_VIDEO_H)) {
             ui_want = !on;
             return false;
         }
@@ -248,4 +276,9 @@ void nes_video_set_crt(int mode, int strength) {
     crt_strength = strength < 0 ? 0 : strength > 10 ? 10 : strength;
 }
 
-void nes_video_set_ui_palette(const uint8_t (*rgb)[3]) { frank_video_set_palette(&rgb[0][0], 3); }
+void nes_video_set_ui_palette(const uint8_t (*rgb)[3]) {
+#if UI_HALF
+    for (int i = 0; i < 256; i++) ui_lum[i] = (uint8_t)((rgb[i][0] * 77 + rgb[i][1] * 150 + rgb[i][2] * 29) >> 8);
+#endif
+    frank_video_set_palette(&rgb[0][0], 3);
+}

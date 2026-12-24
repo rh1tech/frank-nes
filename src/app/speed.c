@@ -76,7 +76,8 @@ void speed_apply(void) {
         to_defaults("the last start with the chosen clocks did not finish");
         return;
     }
-    const unsigned cpu = set_cpu_mhz[g_set.cpu], psram = set_psram_mhz[g_set.psram], flash = set_flash_mhz[g_set.flash];
+    /* a fixed clock is the image's own (composite 504, the one-pin composite 501) */
+    const unsigned cpu = NES_CPU_FIXED ? FRANK_CPU_MHZ : set_cpu_mhz[g_set.cpu], psram = set_psram_mhz[g_set.psram], flash = set_flash_mhz[g_set.flash];
     watchdog_hw->scratch[SCRATCH] = TRYING;   /* a hang from here: the defaults next time */
     set_clocks(cpu, psram, flash);
     if (!psram_test()) {

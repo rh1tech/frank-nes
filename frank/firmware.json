@@ -11,7 +11,8 @@
   "psram": "required",
   "audio": [
     "PWM",
-    "I2S"
+    "I2S",
+    "HDMI"
   ],
   "text": {
     "en": {
@@ -22,7 +23,7 @@
         "Runs most cartridge types, including those with extra sound chips (VRC6, VRC7, FME-7, Namco 163).",
         "HDMI, VGA or composite TV.",
         "NES, SNES and USB gamepads, PS/2 keyboard.",
-        "Six save slots with a picture of each game.",
+        "Four save slots with a picture of each game.",
         "Palette settings and CRT scanlines."
       ]
     },
@@ -34,7 +35,7 @@
         "Работает с большинством типов картриджей, в том числе с дополнительными звуковыми чипами (VRC6, VRC7, FME-7, Namco 163).",
         "HDMI, VGA или композитный выход на телевизор.",
         "Геймпады NES, SNES и USB, клавиатура PS/2.",
-        "Шесть слотов сохранений с картинкой.",
+        "Четыре слота сохранений с картинкой.",
         "Настройка палитры и строк ЭЛТ-экрана."
       ]
     },
@@ -46,7 +47,7 @@
         "Працює з більшістю типів картриджів, зокрема з додатковими звуковими чипами (VRC6, VRC7, FME-7, Namco 163).",
         "HDMI, VGA або композитний вихід на телевізор.",
         "Геймпади NES, SNES і USB, клавіатура PS/2.",
-        "Шість слотів збережень із картинкою.",
+        "Чотири слоти збережень із картинкою.",
         "Налаштування палітри та рядків ЕПТ-екрана."
       ]
     },
@@ -58,7 +59,7 @@
         "Працуе з большасцю тыпаў картрыджаў, у тым ліку з дадатковымі гукавымі чыпамі (VRC6, VRC7, FME-7, Namco 163).",
         "HDMI, VGA або кампазітны выхад на тэлевізар.",
         "Геймпады NES, SNES і USB, клавіятура PS/2.",
-        "Шэсць слотаў захаванняў з выявай.",
+        "Чатыры слоты захаванняў з выявай.",
         "Налада палітры і радкоў ЭПТ-экрана."
       ]
     },
@@ -70,7 +71,7 @@
         "Läuft mit den meisten Modultypen, auch mit denen, die eigene Soundchips haben (VRC6, VRC7, FME-7, Namco 163).",
         "HDMI, VGA oder Composite für den Fernseher.",
         "NES-, SNES- und USB-Gamepads, PS/2-Tastatur.",
-        "Sechs Speicherplätze mit Vorschaubild.",
+        "Vier Speicherplätze mit Vorschaubild.",
         "Einstellbare Palette und Röhren-Scanlines."
       ]
     }

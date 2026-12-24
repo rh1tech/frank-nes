@@ -1,10 +1,10 @@
 # frank-nes — NES emulator for RP2350 boards (QuickNES)
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# ./build.sh BOARD   (BOARD: M2 M1 Z0 PC NA NB FZ FN OL AF; FRANK_SDK may point at another frank-sdk)
+# ./build.sh BOARD   (BOARD: M2 M1 Z0 DV OP NA NB FZ FN OL AF PB; FRANK_SDK may point at another frank-sdk)
 cmake_minimum_required(VERSION 3.19)
 
-set(FRANK_BOARD "M2" CACHE STRING "Board: M2 M1 Z0 PC NA NB FZ FN OL AF")
+set(FRANK_BOARD "M2" CACHE STRING "Board: M2 M1 Z0 DV OP NA NB FZ FN OL AF PB")
 if(NOT FRANK_SDK)
     set(FRANK_SDK ${CMAKE_CURRENT_LIST_DIR}/frank-sdk)
 endif()
@@ -28,7 +28,13 @@ endif()
 if(FRANK_VIDEO_OUT STREQUAL "composite")
     # composite is 504 MHz only (frank-sdk docs/gotchas/composite-504-only.md): no other clock
     add_compile_definitions(FRANK_CPU_MHZ=504 FRANK_VREG=VREG_VOLTAGE_1_65 NES_CPU_SAFE=CPU_504 NES_CPU_FIXED=1)
-elseif(NES_VIDEO_BACKEND STREQUAL "pio")
+elseif(FRANK_VIDEO_OUT STREQUAL "cvbs")
+    # the one-pin composite: a multiple of its sample rate, 501 the nearest to 504
+    # (frank-sdk drivers/video/cvbs); set for frank-sdk too, which takes 315 unless told
+    set(FRANK_CPU_MHZ 501)
+    set(FRANK_VREG VREG_VOLTAGE_1_65)
+    add_compile_definitions(NES_CPU_SAFE=CPU_504 NES_CPU_FIXED=1)
+elseif(NES_VIDEO_BACKEND STREQUAL "pio" AND NOT FRANK_VIDEO_OUT STREQUAL "vga")
     add_compile_definitions(FRANK_CPU_MHZ=378 FRANK_VREG=VREG_VOLTAGE_1_50 NES_CPU_SAFE=CPU_378)
 else()
     add_compile_definitions(FRANK_CPU_MHZ=252 FRANK_VREG=VREG_VOLTAGE_1_10 NES_CPU_SAFE=CPU_252)

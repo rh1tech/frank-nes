@@ -1,6 +1,6 @@
 # frank-nes
 
-frank-nes — firmware for the RP2040/RP2350 boards (M2 M1 Z0 PC NA NB FZ FN OL AF), built on MURR
+frank-nes — firmware for the RP2040/RP2350 boards (M2 M1 Z0 DV OP NA NB FZ FN OL AF PB), built on MURR
 (the `frank-sdk/` submodule: board files, platform, drivers, docs, MCP servers).
 
 ## How to work here
@@ -8,7 +8,7 @@ frank-nes — firmware for the RP2040/RP2350 boards (M2 M1 Z0 PC NA NB FZ FN OL 
   MCP (`board`, `pin`) or read `frank-sdk/docs/boards/<board>.md`. A board change goes into
   `frank-sdk/boards/*.yaml`, then `tools/gen_boards.py`, never into a copied header.
 - Before debugging video, PSRAM, flash timing, reboots or hangs: `gotchas` (frank-docs).
-- Build with `./build.sh BOARD` or the `frank-dev` MCP `build`; lint with `check` on the .elf.
+- Build with `./build.sh BOARD [OUTPUT]` or the `frank-dev` MCP `build`; lint with `check` on the .elf.
 - Flash only with `./flash.sh BOARD` or `frank-dev` `flash` (~BOOT~ over the USB CDC console,
   picotool by serial). Never ask for the BOOTSEL button. After every flash: read the console
   (`command BOARD bootinfo`) and look at the picture (`watch`): a frozen or black frame is a bug.

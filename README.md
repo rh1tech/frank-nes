@@ -14,26 +14,29 @@ SNES pads, USB pads and keyboards, the games on an SD card. The board code is
 frank-nes v2 is a rewrite of the firmware around the same emulation core; v1
 (murmnes) is kept on the `v1-archive` branch, with its releases.
 
-Images are `<target>_frank-nes_A_BB.uf2`. "Tested": run on the board, the others built
-from this repository only.
+Images are `<target>_frank-nes_<output>_A_BB.uf2`, one for each video output:
+`hdmi`, `vga` (HSTX), `vgapio` (VGA on PIO; try it if `vga` does not suit your
+monitor), `composite` (the 8-pin DAC) and `cvbs` (one-pin composite, NTSC).
 
-| Board | Target | HDMI | Status |
+| Board | Target | Outputs | Status |
 |---|---|---|---|
-| FRANK M2 (Murmulator 2.0 pinout), FRANK PGA | `M2` | HSTX | tested |
-| Murmulator 1.x with a Pico 2 | `M1` | PIO | builds, not run yet |
-| Waveshare RP2350-PiZero | `Z0` | PIO | builds, not run yet |
-| Olimex PICO-PC with a Pico 2 | `PC` | HSTX | builds, not run yet |
-| Olimex RP2350pc | `OL` | HSTX | builds, not run yet |
-| FRANK Next rev A / rev B | `NA, NB` | HSTX | builds, not run yet |
-| FRANK Z0 | `FZ` | HSTX | builds, not run yet |
-| FRANK Nano | `FN` | HSTX | builds, not run yet |
-| Adafruit Fruit Jam | `AF` | HSTX | builds, not run yet |
+| FRANK M2 (Murmulator 2.0 pinout), FRANK PGA rev A | `M2` | `hdmi` `vga` `vgapio` `composite` | `hdmi` tested; the others run a game at full speed on the board, picture not seen yet |
+| FRANK PGA rev B | `PB` | `hdmi` `vga` `vgapio` `cvbs` | `hdmi` tested; `cvbs` runs a game at full speed on the board, picture not seen yet; VGA not run yet |
+| Murmulator 1.x with a Pico 2 | `M1` | `hdmi` (PIO) `vgapio` `composite` | builds, not run yet |
+| Waveshare RP2350-PiZero | `Z0` | `hdmi` (PIO) `vgapio` | builds, not run yet |
+| Pimoroni Pico DV Demo Base with a Pico Plus 2 | `DV` | `hdmi` (PIO) `vgapio` | builds, not run yet |
+| Olimex PICO-PC with a Pico 2 | `OP` (was `PC`) | `hdmi` `vga` `vgapio` | builds, not run yet |
+| Olimex RP2350pc | `OL` | `hdmi` | builds, not run yet |
+| FRANK Next rev A / rev B | `NA`, `NB` | `hdmi` | builds, not run yet |
+| FRANK Z0 | `FZ` | `hdmi` | builds, not run yet |
+| FRANK Nano | `FN` | `hdmi` | builds, not run yet |
+| Adafruit Fruit Jam | `AF` | `hdmi` | builds, not run yet |
 
 | | |
 |---|---|
-| CPU | RP2350 at 504 MHz (1.65 V; 378 with PIO HDMI, from 252 at a cold start), both cores |
+| CPU | RP2350 at 504 MHz (1.65 V; from 252 at a cold start, 378 with PIO HDMI; `cvbs` 501, fixed), both cores |
 | Memory | 520 KB SRAM (the menus' frame and the game's in one 300 KB arena), 8 MB PSRAM (the ROM, the box art, the save states' pictures), 16 MB flash |
-| Video | the NES's 256×240 in the middle of 320×240 shown 2×2 at 640×480@60; the menus in 640×480; the CRT look (scanlines, an aperture grille) |
+| Video | the NES's 256×240 in the middle of 320×240 shown 2×2 at 640×480@60; the menus in 640×480; the CRT look (scanlines, an aperture grille); `cvbs` is 320×240: the menus halved, no CRT look |
 | Sound | the 2A03's five channels and the cartridges' (Konami VRC6 and VRC7, Namco 163, Sunsoft 5B) at 44.1 kHz, over HDMI or the board's DAC (I2S, a codec, PWM) |
 | Input | NES and SNES pads, USB pads (up to 4) and keyboards, PS/2 keyboards |
 | Data | `.nes` (iNES, NES 2.0) in `/nes/` on a FAT32/exFAT card |
@@ -43,7 +46,7 @@ from this repository only.
 1. Copy `sdcard/` to the root of the card (`release/sdcard_A_BB.zip` of a
    release has it, box art and descriptions of 2719 games included) and your
    games into `/nes`.
-2. Flash your board's `<board>_frank-nes_A_BB.uf2`: hold BOOTSEL, plug in,
+2. Flash your board's `<board>_frank-nes_<output>_A_BB.uf2`: hold BOOTSEL, plug in,
    copy the UF2 to the drive.
 
 `sdcard/README.md` has the card's layout: the settings, the save states, your
@@ -72,10 +75,11 @@ toolchain 14, CMake, Ninja and Python 3.
 
 ```
 git clone --recursive https://github.com/rh1tech/frank-nes
-./build.sh M2          # build-m2/m2_frank-nes.uf2; M2 M1 Z0 PC NA NB FZ FN OL AF
+./build.sh M2          # build-m2/m2_frank-nes.uf2; M2 M1 Z0 DV OP NA NB FZ FN OL AF PB
+./build.sh M2 vga      # another output: vga, vgapio, composite, cvbs (tools/release_matrix.sh)
 ./build.sh M2 -uart    # the console on the UART (the native USB free for a USB host)
 ./flash.sh M2          # ~BOOT~ over the USB console, picotool; or copy the UF2 in BOOTSEL
-./release.sh [A.BB]    # every board's UF2 and the card's zip in release/
+./release.sh [A.BB]    # every board's and output's UF2 and the card's zip in release/
 ```
 
 The release images take the native USB port as the USB host and put the
