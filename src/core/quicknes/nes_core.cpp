@@ -87,7 +87,7 @@ const char * Nes_Core::open( Nes_Cart const* new_cart )
 		return unsupported_mapper;
 	printf("  mapper created, opening CHR...\n");
 
-	RETURN_ERR( ppu.open_chr( new_cart->chr(), new_cart->chr_size() ) );
+	RETURN_ERR( ppu.open_chr( new_cart->chr(), new_cart->chr_size(), new_cart->chr_ram_size() ) );
 	printf("  CHR opened OK\n");
 	
 	cart = new_cart;

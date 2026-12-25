@@ -70,7 +70,7 @@ void Nes_Ppu_Impl::all_tiles_modified()
 	memset( modified_tiles, ~0, sizeof modified_tiles );
 }
 
-const char *Nes_Ppu_Impl::open_chr( uint8_t const* new_chr, long chr_data_size )
+const char *Nes_Ppu_Impl::open_chr( uint8_t const* new_chr, long chr_data_size, long chr_ram_size )
 {
 	printf("  open_chr(%p, %ld) impl=%p\n", new_chr, chr_data_size, impl);
 	close_chr();
@@ -80,7 +80,6 @@ const char *Nes_Ppu_Impl::open_chr( uint8_t const* new_chr, long chr_data_size )
 		printf("  new PPU impl_t (%d bytes)...\n", (int)sizeof(impl_t));
 		impl = new impl_t;
 		CHECK_ALLOC( impl );
-		chr_ram = impl->chr_ram;
 		printf("  PPU impl_t -> %p\n", impl);
 	}
 	
@@ -91,14 +90,17 @@ const char *Nes_Ppu_Impl::open_chr( uint8_t const* new_chr, long chr_data_size )
 	if ( chr_data_size == 0 )
 	{
 		// CHR RAM
-		chr_data = impl->chr_ram;
-		chr_size = sizeof impl->chr_ram;
+		chr_size = chr_ram_size;
 		chr_is_writable = true;
 	}
 	
 	// allocate aligned memory for cache
 	long tile_count = chr_size / bytes_per_tile;
 	long cache_bytes = tile_count * sizeof (cached_tile_t) * 2 + cache_line_size;
+	long const cache_only = cache_bytes;
+	bool const big_ram = chr_is_writable && chr_size > (long) sizeof impl->chr_ram;
+	if ( big_ram )
+		cache_bytes += chr_size;
 #ifdef QNES_EXT_TILE_CACHE
 	{
 		extern void *qnes_get_tile_cache_buf(long *);
@@ -121,6 +123,10 @@ const char *Nes_Ppu_Impl::open_chr( uint8_t const* new_chr, long chr_data_size )
 	tile_cache = (cached_tile_t*) (tile_cache_mem + cache_line_size -
 			(uintptr_t) tile_cache_mem % cache_line_size);
 	flipped_tiles = tile_cache + tile_count;
+	
+	chr_ram = big_ram ? tile_cache_mem + cache_only : impl->chr_ram;
+	if ( chr_is_writable )
+		chr_data = chr_ram;
 	
 	// rebuild cache
 	all_tiles_modified();
@@ -220,7 +226,7 @@ void Nes_Ppu_Impl::save_state( Nes_State_* out ) const
 	if ( chr_is_writable )
 	{
 		out->chr_size = chr_size;
-		memcpy( out->chr, impl->chr_ram, out->chr_size );
+		memcpy( out->chr, chr_ram, out->chr_size );
 	}
 }
 
@@ -244,7 +250,7 @@ void Nes_Ppu_Impl::load_state( Nes_State_ const& in )
 	
 	if ( chr_is_writable && in.chr_size )
 	{
-		memcpy( impl->chr_ram, in.chr, in.chr_size );
+		memcpy( chr_ram, in.chr, min( (long) in.chr_size, chr_size ) );
 		all_tiles_modified();
 	}
 }
@@ -272,7 +278,8 @@ void Nes_Ppu_Impl::reset( bool full_reset )
 	{
 		vram_addr = 0;
 		w2003 = 0;
-		memset( impl->chr_ram, 0xff, sizeof impl->chr_ram );
+		if ( chr_is_writable )
+			memset( chr_ram, 0xff, chr_size );
 		memset( impl->nt_ram, 0xff, sizeof impl->nt_ram );
 		memcpy( palette, initial_palette, sizeof palette );
 	}
@@ -420,7 +427,7 @@ void Nes_Ppu_Impl::update_tiles( int first_tile )
 			while ( ++chunk & 3 );
 		}
 	}
-	while ( chunk < chr_tile_count / 8 );
+	while ( chunk < chr_size / bytes_per_tile / 8 );
 }
 
 // Sprite max

@@ -275,7 +275,7 @@ const char * Nes_State_::read_blocks( Nes_File_Reader& in )
 			break;
 			
 		case FOUR_CHAR('CHRR'):
-			chr_size = in.remain();
+			chr_size = min( (long) in.remain(), (long) chr_max );
 			RETURN_ERR( in.read_block_data( chr, chr_max ) );
 			break;
 			

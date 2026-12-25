@@ -298,12 +298,12 @@ inline void Nes_Emu::set_pixels( void* p, long n )
 
 inline uint8_t const* Nes_Emu::chr_mem()
 {
-	return cart()->chr_size() ? (uint8_t*) cart()->chr() : emu.ppu.impl->chr_ram;
+	return cart()->chr_size() ? (uint8_t*) cart()->chr() : emu.ppu.chr_ram_mem();
 }
 
 inline long Nes_Emu::chr_size() const
 {
-	return cart()->chr_size() ? cart()->chr_size() : emu.ppu.chr_addr_size;
+	return cart()->chr_size() ? cart()->chr_size() : cart()->chr_ram_size();
 }
 
 #endif

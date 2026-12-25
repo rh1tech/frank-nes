@@ -63,7 +63,7 @@ public:
 	enum { sram_max = 0x2000 };
 	enum { spr_ram_size = 0x100 };
 	enum { nametable_max = 0x800 };
-	enum { chr_max = 0x2000 };
+	enum { chr_max = 0x8000 };
 	uint8_t *ram, *sram, *spr_ram, *nametable, *chr;
 	nes_state_t             nes;
 	Nes_Cpu::registers_t*   cpu;
@@ -74,7 +74,8 @@ public:
 	
 	bool nes_valid, cpu_valid, joypad_valid, apu_valid, ppu_valid;
 	bool mapper_valid, ram_valid, spr_ram_valid;
-	short sram_size, nametable_size, chr_size;
+	short sram_size, nametable_size;
+	int chr_size; // up to chr_max
 	
 	// Invalidate all state
 	void clear();

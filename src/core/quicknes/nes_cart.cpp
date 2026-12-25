@@ -58,7 +58,27 @@ void Nes_Cart::clear()
 
 	prg_size_ = 0;
 	chr_size_ = 0;
+	chr_ram_size_ = 0x2000;
 	mapper = 0;
+}
+
+// NES 2.0 has the CHR RAM's size in byte 11: 64 << n bytes, the volatile part
+// in the low nibble and the battery-backed one in the high (Full Quiet: MMC3
+// with 32K). An iNES header has no field for it: 8K, UNROM 512 has 32K.
+void Nes_Cart::set_chr_ram_size( int flags2, int shifts )
+{
+	long size = 0;
+	if ( (flags2 & 0x0C) == 0x08 )
+	{
+		if ( shifts & 0x0F ) size += 64L << (shifts & 0x0F);
+		if ( shifts & 0xF0 ) size += 64L << (shifts >> 4);
+	}
+	else if ( mapper_code() == 30 )
+	{
+		size = 0x8000;
+	}
+	
+	chr_ram_size_ = size > 0x4000 ? 0x8000 : size > 0x2000 ? 0x4000 : 0x2000;
 }
 
 long Nes_Cart::round_to_bank_size( long n )
@@ -119,6 +139,7 @@ const char * Nes_Cart::load_ines( Auto_File_Reader in )
 		h.flags2 = 0;
 
 	set_mapper( h.flags, h.flags2 );
+	set_chr_ram_size( h.flags2, h.zero [3] ); // header byte 11
 	
 	if ( h.flags & 0x04 ) // skip trainer
 		RETURN_ERR( in->skip( 512 ) );
@@ -148,6 +169,7 @@ const char * Nes_Cart::load_ines_data( const void* data, long size )
 		h.flags2 = 0;
 
 	set_mapper( h.flags, h.flags2 );
+	set_chr_ram_size( h.flags2, h.zero [3] ); // header byte 11
 	printf("  mapper=%d prg_banks=%d chr_banks=%d\n", mapper, h.prg_count, h.chr_count);
 
 	if ( h.flags & 0x04 )

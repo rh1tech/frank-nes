@@ -22,7 +22,7 @@ public:
 	void reset( bool full_reset );
 	
 	// Setup
-	const char * open_chr( const uint8_t*, long size );
+	const char * open_chr( const uint8_t*, long size, long ram_size = chr_addr_size );
 	void rebuild_chr( unsigned long begin, unsigned long end );
 	void close_chr();
 	void save_state( Nes_State_* out ) const;
@@ -55,12 +55,14 @@ public:
 	enum { nt_ram_size = 0x1000 };
 	enum { chr_addr_size = 0x2000 };
 	enum { bytes_per_tile = 16 };
-	enum { chr_tile_count = chr_addr_size / bytes_per_tile };
+	enum { chr_ram_max = 0x8000 };
+	enum { chr_ram_tile_max = chr_ram_max / bytes_per_tile };
+	uint8_t const* chr_ram_mem() const { return chr_ram; }
 	enum { mini_offscreen_height = 16 }; // double-height sprite
 	struct impl_t
 	{
 		uint8_t nt_ram [nt_ram_size];
-		uint8_t chr_ram [chr_addr_size];
+		uint8_t chr_ram [chr_addr_size]; // a bigger one is behind the tile cache
 		union {
 			uint32_t clip_buf [256 * 2];
 			uint8_t mini_offscreen [buffer_width * mini_offscreen_height];
@@ -143,17 +145,17 @@ private:
 	
 	// CHR data
 	uint8_t const* chr_data; // points to chr ram when there is no read-only data
-	uint8_t* chr_ram; // always points to impl->chr_ram; makes write_2007() faster
+	uint8_t* chr_ram; // impl->chr_ram, or behind the tile cache when over 8K
 	long chr_size;
 	uint8_t const* map_chr( int addr ) { return &chr_data [map_chr_addr( addr )]; }
 	
 	// CHR cache
 	cached_tile_t* tile_cache;
 	cached_tile_t* flipped_tiles;
-	uint8_t* tile_cache_mem;
+	uint8_t* tile_cache_mem; // the cache, then CHR RAM over 8K
 	bool tile_cache_mem_ext;
 	union {
-		uint8_t modified_tiles [chr_tile_count / 8];
+		uint8_t modified_tiles [chr_ram_tile_max / 8]; // by place in CHR RAM, not PPU address
 		uint32_t align_;
 	};
 	void all_tiles_modified();
@@ -187,23 +189,21 @@ inline int Nes_Ppu_Impl::sprite_tile_index( uint8_t const* sprite ) const
 inline int Nes_Ppu_Impl::write_2007( int data )
 {
 	int addr = vram_addr;
-	uint8_t * chr_ram = this->chr_ram; // pre-read
 	int changed = addr + addr_inc;
-	unsigned const divisor = bytes_per_tile * 8;
-	int mod_index = (unsigned) addr / divisor % (0x4000 / divisor);
 	vram_addr = changed;
 	changed ^= addr;
 	addr &= 0x3fff;
 	
-	// use index into modified_tiles [] since it's calculated sooner than addr is masked
-	if ( (unsigned) mod_index < 0x2000 / divisor )
+	if ( addr < 0x2000 )
 	{
-		// Avoid overhead of checking for read-only CHR; if that is the case,
-		// this modification will be ignored.
-		int mod = modified_tiles [mod_index];
-		chr_ram [addr] = data;
-		any_tiles_modified = true;
-		modified_tiles [mod_index] = mod | (1 << ((unsigned) addr / bytes_per_tile % 8));
+		// through the mapper's banks: CHR RAM may be bigger than 8K
+		if ( chr_is_writable )
+		{
+			unsigned pos = chr_pages [addr / chr_page_size] + addr;
+			chr_ram [pos] = data;
+			any_tiles_modified = true;
+			modified_tiles [pos / (bytes_per_tile * 8)] |= 1 << (pos / bytes_per_tile % 8);
+		}
 	}
 	else if ( addr < 0x3f00 )
 	{

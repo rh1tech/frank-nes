@@ -46,6 +46,9 @@ public:
 	// Size of CHR data
 	long chr_size() const { return chr_size_; }
 	
+	// Size of CHR RAM on a cartridge without CHR data: 8K, 16K or 32K
+	long chr_ram_size() const { return chr_ram_size_; }
+	
 	// Change size of PRG (code) data
 	const char * resize_prg( long );
 	
@@ -80,10 +83,12 @@ private:
 	uint8_t *chr_;
 	long prg_size_;
 	long chr_size_;
+	long chr_ram_size_;
 	unsigned mapper;
 	bool prg_owned_; // true if prg_ was allocated by us (need free)
 	bool chr_owned_; // true if chr_ was allocated by us (need free)
 	long round_to_bank_size( long n );
+	void set_chr_ram_size( int flags2, int chr_ram_shifts );
 };
 
 inline bool Nes_Cart::has_battery_ram() const { return mapper & 0x02; }
