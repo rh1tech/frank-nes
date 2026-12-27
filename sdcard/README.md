@@ -1,13 +1,11 @@
 # The SD card
 
 Copy what is in this folder to the root of a FAT32 or exFAT card. A release's
-`sdcard_A_BB.zip` has it all, `nes/metadata.bin` included (not kept in git:
-`release.sh` makes it). Put your games
-(`.nes` files) in `/nes` or any folder under it.
+`sdcard_A_BB.zip` has it all. Put your games (`.nes` files) in `/nes` or any folder under it.
 
 ```
 nes/
-  metadata.bin      box art and descriptions of 2719 games, by ROM CRC32
+  metadata.bin      box art and descriptions, by ROM CRC32 (optional: tools/mkmeta.py)
   palettes/         custom.pal: your own palette (Settings > Picture > Palette > Custom)
   cheats/           Game Genie codes, one file a game
   overrides/        settings for one game only

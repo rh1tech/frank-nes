@@ -26,7 +26,6 @@
 #include "pico/stdlib.h"
 
 #define ROW_RING 4
-#define BAR ((FRANK_VIDEO_W - NES_W) / 2)
 
 static uint8_t arena[UI_W * UI_H] __attribute__((aligned(8)));
 static uint8_t rows[ROW_RING][FRANK_VIDEO_W] __attribute__((aligned(4)));
@@ -39,9 +38,16 @@ static volatile long pending_pitch;
 static volatile int crop;
 static volatile bool ui_want, ui_on;   /* the menus' 640x480: asked for, shown */
 
+/* The NES's 256 pixels (less the cropped columns) over the line's 320, as a
+ * television shows them (4:3): each of the 320 columns' pixel */
+static uint8_t column[FRANK_VIDEO_W];
+static void columns_build(int c) {
+    for (int x = 0; x < FRANK_VIDEO_W; x++)
+        column[x] = (uint8_t)(c + (2 * x + 1) * (NES_W - 2 * c) / (2 * FRANK_VIDEO_W));
+}
+
 /* ---- the CRT look ---- */
 
-#define CRT_BAR ((UI_W - 2 * NES_W) / 2)
 #define CRT_SET 64                      /* palette entries a set; the last one black */
 typedef struct {
     uint16_t even[3][256];   /* QuickNES's pixel -> two output pixels, by column % 3 */
@@ -60,22 +66,20 @@ static const uint8_t *__not_in_flash_func(crt_row)(uint32_t y) {
     if (!f || !L || y >= UI_H || ny < c || ny >= NES_H - c) return black_row;
     uint8_t *line = crt_lines[y & (ROW_RING - 1)];
     const uint8_t *s = f + ny * shown_pitch;
-    uint16_t *d = (uint16_t *)(line + CRT_BAR);
-    const uint16_t k = NES_VIDEO_BLACK * 0x0101u;
-    for (int x = 0; x < c; x++) d[x] = d[NES_W - 1 - x] = k;
+    const uint8_t *m = column;
+    uint16_t *d = (uint16_t *)line;
     if (y & 1) {
         const uint16_t *t = L->odd;
-        for (int x = c; x < NES_W - c; x++) d[x] = t[s[x]];
+        for (int x = 0; x < FRANK_VIDEO_W; x++) d[x] = t[s[m[x]]];
     } else {
         const uint16_t *t0 = L->even[0], *t1 = L->even[1], *t2 = L->even[2];
-        int x = c;
-        for (int p = c % 3; p && x < NES_W - c; p = (p + 1) % 3, x++) d[x] = (p == 1 ? t1 : t2)[s[x]];
-        for (; x + 3 <= NES_W - c; x += 3) {
-            d[x] = t0[s[x]];
-            d[x + 1] = t1[s[x + 1]];
-            d[x + 2] = t2[s[x + 2]];
+        int x = 0;
+        for (; x + 3 <= FRANK_VIDEO_W; x += 3) {
+            d[x] = t0[s[m[x]]];
+            d[x + 1] = t1[s[m[x + 1]]];
+            d[x + 2] = t2[s[m[x + 2]]];
         }
-        for (int p = 0; x < NES_W - c; p++, x++) d[x] = (p ? t1 : t0)[s[x]];
+        for (int p = 0; x < FRANK_VIDEO_W; p++, x++) d[x] = (p ? t1 : t0)[s[m[x]]];
     }
     return line;
 }
@@ -167,13 +171,12 @@ static const uint8_t *__not_in_flash_func(row_cb)(uint32_t y) {
     int c = crop;
     if (!f || (int)y < c || (int)y >= NES_H - c) return black_row;
     uint8_t *line = rows[y & (ROW_RING - 1)];
-    const uint32_t *s = (const uint32_t *)(f + y * shown_pitch + c);
-    uint32_t *d = (uint32_t *)(line + BAR + c);
-    for (int n = (NES_W - 2 * c) / 4; n; n--) *d++ = *s++;   /* not memcpy: that is in flash */
-    if (c) {   /* the cut columns, black (the bars are black already) */
-        uint32_t k = NES_VIDEO_BLACK * 0x01010101u;
-        uint32_t *l = (uint32_t *)(line + BAR), *r = (uint32_t *)(line + BAR + NES_W - c);
-        for (int n = c / 4; n; n--) *l++ = k, *r++ = k;
+    const uint8_t *s = f + y * shown_pitch, *m = column;
+    for (int x = 0; x < FRANK_VIDEO_W; x += 4) {
+        line[x] = s[m[x]];
+        line[x + 1] = s[m[x + 1]];
+        line[x + 2] = s[m[x + 2]];
+        line[x + 3] = s[m[x + 3]];
     }
     return line;
 }
@@ -197,6 +200,7 @@ static void core1_main(void) {
 }
 
 void nes_video_init(void) {
+    columns_build(crop);
     memset(black_row, NES_VIDEO_BLACK, sizeof black_row);
     for (int i = 0; i < ROW_RING; i++) memset(rows[i], NES_VIDEO_BLACK, sizeof rows[i]);
     static uint8_t rgb[256][3];   /* all black to start */
@@ -230,7 +234,10 @@ void nes_video_post(const uint8_t *pixels, long pitch, const uint8_t (*rgb)[3], 
     pending = pixels;
 }
 
-void nes_video_set_crop(int px) { crop = px == 8 || px == 16 ? px : 0; }
+void nes_video_set_crop(int px) {
+    crop = px == 8 || px == 16 ? px : 0;
+    columns_build(crop);
+}
 
 void nes_video_blank(void) {
     pending = NULL;
@@ -266,6 +273,10 @@ bool nes_video_set_ui(bool on) {
         }
     }
     nes_video_wait_vblank();   /* (the row callback follows at that vblank at the latest) */
+#if UI_HALF
+    /* the halved menus used the game's lines, the bars beside its picture too */
+    if (!on) for (int i = 0; i < ROW_RING; i++) memset(rows[i], NES_VIDEO_BLACK, sizeof rows[i]);
+#endif
     return true;
 }
 

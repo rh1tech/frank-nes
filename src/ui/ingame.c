@@ -39,9 +39,12 @@ static void draw_backdrop(void) {
     gfx_target(ui_bg);
     gfx_fill(0, 0, GFX_W, GFX_H, C_BLACK);
     for (int y = 0; y < 480; y++) {
-        uint8_t *d = ui_bg + y * GFX_W + 64;
+        uint8_t *d = ui_bg + y * GFX_W;
+        const int c = ctx->crop;   /* the picture as on the screen: cropped, as wide as it */
+        if (y / 2 < c || y / 2 >= 240 - c) continue;
         const uint8_t *s = ctx->shot + (y / 2) * 256;
-        for (int x = 0; x < 512; x++) d[x] = (x + y) & 1 ? C_BLACK : (uint8_t)(ART_BASE + (s[x / 2] & 63));
+        for (int x = 0; x < 640; x++)
+            d[x] = (x + y) & 1 ? C_BLACK : (uint8_t)(ART_BASE + (s[c + (x / 2) * (256 - 2 * c) / 320] & 63));
     }
     gfx_target(NULL);
 }

@@ -2,8 +2,8 @@
 # frank-nes — release images, every board and video output: ./release.sh [A.BB]
 # Output: release/<board>_frank-nes_<output>_A_BB.uf2 for tools/release_matrix.sh's
 # variants (console on the UART: the native USB is the host)
-# and release/sdcard_A_BB.zip: sdcard/ with metadata.bin made from the ScreenScraper
-# download in $FRANK_NES_METADATA (tools/mkmeta.py; descr/ and images/160/ inside)
+# and release/sdcard_A_BB.zip: sdcard/, without box art (the covers are their owners'); for
+# a card of your own, $FRANK_NES_METADATA is a ScreenScraper download (tools/mkmeta.py; descr/ and images/160/ inside)
 # JOBS=N: variants built at a time (default 4, three compilers each)
 # SPDX-License-Identifier: GPL-3.0-or-later
 set -e
@@ -25,14 +25,13 @@ one() {   # BOARD OUTPUT: its own empty build directory, its log beside the imag
 export -f one
 printf '%s\n' "${VARIANTS[@]}" | xargs -P "${JOBS:-4}" -L1 bash -c 'one "$@"' _
 
-# the card: sdcard/ as it is in git, and metadata.bin made now (not kept in git)
-META=${FRANK_NES_METADATA:-/Volumes/1TB/Documents/FRANK/nes/metadata}
-[ -d "$META" ] || { echo "no ScreenScraper metadata in $META (set FRANK_NES_METADATA)" >&2; exit 1; }
+# the card: sdcard/ as it is in git, and metadata.bin when a download is given
+META=${FRANK_NES_METADATA:-}
 T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
 cp -R sdcard/ "$T/"
 find "$T" -name .gitkeep -delete
-python3 tools/mkmeta.py "$META" "$T/nes/metadata.bin"
+[ -z "$META" ] || python3 tools/mkmeta.py "$META" "$T/nes/metadata.bin"   # not for a release
 rm -f "release/sdcard_$V.zip"
 (cd "$T" && zip -qr -X "$OLDPWD/release/sdcard_$V.zip" README.md nes)
 echo "release/sdcard_$V.zip"

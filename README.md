@@ -23,7 +23,7 @@ monitor), `composite` (the 8-pin DAC) and `cvbs` (one-pin composite, NTSC).
 | FRANK M2 (Murmulator 2.0 pinout), FRANK PGA rev A | `M2` | `hdmi` `vga` `vgapio` `composite` | `hdmi` tested; the others run a game at full speed on the board, picture not seen yet |
 | FRANK PGA rev B | `PB` | `hdmi` `vga` `vgapio` `cvbs` | `hdmi` tested; `cvbs` runs a game at full speed on the board, picture not seen yet; VGA not run yet |
 | Murmulator 1.x with a Pico 2 | `M1` | `hdmi` (PIO) `vgapio` `composite` | builds, not run yet |
-| Waveshare RP2350-PiZero | `Z0` | `hdmi` (PIO) `vgapio` | builds, not run yet |
+| Waveshare RP2350-PiZero | `Z0` | `hdmi` (PIO) `vgapio` | `hdmi` tested |
 | Pimoroni Pico DV Demo Base with a Pico Plus 2 | `DV` | `hdmi` (PIO) `vgapio` | builds, not run yet |
 | Olimex PICO-PC with a Pico 2 | `OP` (was `PC`) | `hdmi` `vga` `vgapio` | builds, not run yet |
 | Olimex RP2350pc | `OL` | `hdmi` | builds, not run yet |
@@ -36,16 +36,23 @@ monitor), `composite` (the 8-pin DAC) and `cvbs` (one-pin composite, NTSC).
 |---|---|
 | CPU | RP2350 at 504 MHz (1.65 V; from 252 at a cold start, 378 with PIO HDMI; `cvbs` 501, fixed), both cores |
 | Memory | 520 KB SRAM (the menus' frame and the game's in one 300 KB arena), 8 MB PSRAM (the ROM, the box art, the save states' pictures), 16 MB flash |
-| Video | the NES's 256×240 in the middle of 320×240 shown 2×2 at 640×480@60; the menus in 640×480; the CRT look (scanlines, an aperture grille); `cvbs` is 320×240: the menus halved, no CRT look |
+| Video | the NES's 256×240 stretched to the width of 320×240 (4:3, no bars at the sides) shown 2×2 at 640×480@60; the menus in 640×480; the CRT look (scanlines, an aperture grille); `cvbs` is 320×240: the menus halved, no CRT look |
 | Sound | the 2A03's five channels and the cartridges' (Konami VRC6 and VRC7, Namco 163, Sunsoft 5B) at 44.1 kHz, over HDMI or the board's DAC (I2S, a codec, PWM) |
 | Input | NES and SNES pads, USB pads (up to 4) and keyboards, PS/2 keyboards |
 | Data | `.nes` (iNES, NES 2.0) in `/nes/` on a FAT32/exFAT card |
 
+<p align="center">
+  <img src="screenshots/welcome.png" width="32%" alt="The welcome screen" />
+  <img src="screenshots/browser.png" width="32%" alt="The games" />
+  <img src="screenshots/settings.png" width="32%" alt="The settings" />
+</p>
+
 ## Installing
 
 1. Copy `sdcard/` to the root of the card (`release/sdcard_A_BB.zip` of a
-   release has it, box art and descriptions of 2719 games included) and your
-   games into `/nes`.
+   release has it) and your games into `/nes`. Box art is not included:
+   `tools/mkmeta.py` makes `metadata.bin` from a ScreenScraper download of
+   your own.
 2. Flash your board's `<board>_frank-nes_<output>_A_BB.uf2`: hold BOOTSEL, plug in,
    copy the UF2 to the drive.
 

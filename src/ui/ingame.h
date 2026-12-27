@@ -15,6 +15,7 @@
 
 typedef struct {
     const uint8_t *shot;          /* 256 x 240 NES colour numbers (0..63): the paused game */
+    int crop;                     /* pixels the overscan setting cuts off each side */
     const uint8_t (*nes_rgb)[3];  /* the 64 NES colours as the chosen palette has them */
     const char *title;            /* the game's name */
     /* a slot's picture (THUMB_W x THUMB_H colour numbers); false: empty slot */

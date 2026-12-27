@@ -528,6 +528,7 @@ int main(void) {
                 .slot_thumb = slot_thumb, .save = save_slot, .load = load_slot,
             };
             for (;;) {
+                ic.crop = g_set.overscan == OVERSCAN_16 ? 16 : g_set.overscan == OVERSCAN_8 ? 8 : 0;
                 ig_result_t r = ingame_menu(&ic);
                 if (r == IG_SETTINGS) {
                     run_settings();
